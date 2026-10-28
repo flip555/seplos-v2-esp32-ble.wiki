@@ -18,7 +18,9 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 | `rated_capacity` | Ah | |
 | `port_voltage` | V | |
 | `cell_voltage` | V | required |
-| `temperature` | °C | required |
+| `temperature` | °C | required (battery sensors only) |
+| `ambient_temperature` | °C | |
+| `power_temperature` | °C | |
 | `cell_voltage_min` / `_max` / `_delta` | V | |
 | `temperature_min` / `_max` | °C | |
 | `full_charge` | Ah | |
@@ -27,6 +29,9 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 | `cell_max_number`, `cell_min_number` | | |
 | `temp_max_number`, `temp_min_number` | | |
 | `temp_delta` | °C | |
+| `balancing_cells` | | cells currently balancing |
+| `invalid_cells` | | cells flagged invalid (vendor: cell invalidation) |
+| `active_events` | | number of set event bits |
 | `setting_*` | V / °C | |
 
 ## Settings types
@@ -48,5 +53,17 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 | `settings_raw` | settings block as hex |
 | `scan_results` | deduplicated advertisements with RSSI |
 | `output` | last console message / RX sample |
-| `status_tail` | unmapped state bytes after the status fields |
+| `status_tail` | raw state-tail bytes after the status fields |
+| `system_state` | Discharge / Charge / Float / Fully charged / Standby / Shutdown |
+| `active_alarms` | names of the set event bits, comma separated |
 | `crc_capture` | last rejected frame with length/CRC details |
+
+## Binary sensors
+
+| `type` | On when |
+|---|---|
+| `charge_switch` | charge switch closed |
+| `discharge_switch` | discharge switch closed |
+| `balancing` | at least one cell is balancing |
+| `alarm` | at least one event bit is set |
+| `cell_balancing` | that cell is balancing (requires `index`) |

@@ -18,7 +18,7 @@
 | `0x61` | live status |
 | `0x51` | device info |
 | `0x47` | settings block |
-| `0x44` | alarm request — no response observed over BLE |
+| `0x44` | alarm request — no response observed over BLE (the 0x61 frame already carries the event bits) |
 | `0xA2` / `0xA3` | unsolicited state change |
 | `0x81` | error |
 
@@ -36,7 +36,42 @@
 10. cycles
 11. SOH (0.1 %)
 12. port voltage (0.01 V)
-13. 39 bytes of unmapped state data
+13. the state tail (39 bytes for 16 cells / 6 temp words)
+
+### State tail
+
+With `c` cells and `t` temperature words (16S profile: `c=16`, `t=6`), the tail
+after port voltage is:
+
+| Offset | Size | Field |
+|---|---|---|
+| +0 | `c` | battery warning byte, one per cell |
+| +c | `t-2` | temperature warning byte, one per battery temp |
+| +c+t-2 | 1 | ambient temperature warning |
+| +c+t-1 | 1 | power temperature warning |
+| +c+t | 1 | charge current warning |
+| +c+t+1 | 1 | reserved |
+| +c+t+2 | 1 | system state bitmask |
+| +c+t+3 | 1 | switch state (bit0 charge switch closed, bit1 discharge closed) |
+| +c+t+4 | 1 | `n`, number of event bytes |
+| +c+t+5 | `n` | event bits, 8 per byte, LSB first (vendor alarm order) |
+| … | ceil(c/8) | per-cell balance bits |
+| … | ceil(c/8) | per-cell invalidation bits (vendor "cell invalidation") |
+
+System state values are single bits: `0x01` discharge, `0x02` charge, `0x04`
+float, `0x08` fully charged, `0x10` standby, `0x20` shutdown.
+
+A healthy discharging pack reads `00 x24  01 03 08  00 x12`: discharge, both
+switches closed, eight event bytes (all zero), two balance bytes and two
+invalidation bytes.
+
+The temperature block is not all cell sensors: the first `t-2` are battery
+temperatures and the last two are **ambient** and **power/MOSFET**.
+
+The event bits follow the vendor alarm table (64 bits): sensor invalidation
+byte first, then cell/pack OV/UV, charge/discharge temperature warn+protect,
+ambient/power temperature, heating, overcurrent, short circuit, remaining
+capacity, EEP/RTC faults and so on. `active_alarms` lists the set ones by name.
 
 ## Settings block (0x47)
 
