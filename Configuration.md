@@ -11,10 +11,13 @@
 | `address` | `0x00` | BMS address byte |
 | `update_interval` | `10s` | Poll interval |
 | `poll_offset` | `0s` | Delay before the first poll (stagger packs) |
+| `read_settings_on_connect` | `false` | Read the `0x47` settings block ~3 s after connecting |
+| `settings_interval` | `0s` | Re-read the settings block periodically; `0s` disables |
 
 Requests are serialised: the second request of a poll is sent 1.5 s after the
 first. This avoids a module lockup seen when requests were written
-back-to-back.
+back-to-back. A manual or automatic settings request also holds the link for
+2.5 s so its reply cannot collide with a scheduled poll.
 
 ## Sensors
 
@@ -64,4 +67,10 @@ The console text entity accepts `connect`, `disconnect`, `pair`, `dump` and
 ## Settings
 
 The `0x47` settings block is decoded read-only. Read it with the `settings`
-button; there is no write path in the component.
+button, automatically on connect (`read_settings_on_connect`), or periodically
+(`settings_interval`); there is no write path in the component.
+
+The block is validated before it is published: a stale cell-voltage block has
+been observed parsed as settings (every threshold ~3.29 V, temperatures around
+2000 °C). Such a block is rejected, the entities stay unavailable, and
+`settings_raw` shows the payload for diagnosis.
