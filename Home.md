@@ -5,6 +5,7 @@ over Bluetooth LE on an ESP32 and exposes typed entities to Home Assistant.
 
 ## Pages
 
+- **[Quick start](QuickStart)** — one flash, then pick the pack MAC from Home Assistant
 - **[Installation](Installation)** — requirements, first configuration, adding packs
 - **[Configuration](Configuration)** — every option and entity field
 - **[Entities](Entities)** — sensor, text sensor and button types

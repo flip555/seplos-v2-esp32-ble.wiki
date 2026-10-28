@@ -13,6 +13,7 @@
 | `poll_offset` | `0s` | Delay before the first poll (stagger packs) |
 | `read_settings_on_connect` | `false` | Read the `0x47` settings block ~3 s after connecting |
 | `settings_interval` | `0s` | Re-read the settings block periodically; `0s` disables |
+| `mac_slot` | `1` | NVS slot for a runtime-selected MAC; unique per hub |
 
 Requests are serialised: the second request of a poll is sent 1.5 s after the
 first. This avoids a module lockup seen when requests were written
@@ -44,6 +45,25 @@ text_sensor:
 
 Types: `profile`, `settings_raw`, `scan_results`, `output`, `status_tail`,
 `crc_capture`.
+
+## Selecting the MAC without reflashing
+
+`ble_client` needs a MAC at compile time, but the component can override it at
+runtime and persist the choice in NVS:
+
+```yaml
+text:
+  - platform: bms_bridge
+    bms_bridge_id: hub1
+    type: mac
+    mode: text
+    name: "Pack MAC"
+```
+
+Enter `AA:BB:CC:DD:EE:FF` and the component stores it (slot `mac_slot`), points
+the BLE client at it and reconnects. It survives reboots and OTA. Use a
+placeholder MAC in `ble_client` for the first flash; see
+[Quick start](QuickStart).
 
 ## Buttons and console
 
