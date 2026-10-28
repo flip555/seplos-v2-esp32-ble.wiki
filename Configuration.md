@@ -14,6 +14,8 @@
 | `read_settings_on_connect` | `false` | Read the `0x47` settings block ~3 s after connecting |
 | `settings_interval` | `0s` | Re-read the settings block periodically; `0s` disables |
 | `mac_slot` | `1` | NVS slot for a runtime-selected MAC; unique per hub |
+| `auto_reboot` | `false` | Reboot when every hub has been silent for the timeout (guarded) |
+| `auto_reboot_timeout` | `15min` | Silence window before the guarded reboot |
 
 Requests are serialised: the second request of a poll is sent 1.5 s after the
 first. This avoids a module lockup seen when requests were written

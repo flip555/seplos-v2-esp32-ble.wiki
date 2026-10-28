@@ -48,6 +48,10 @@ BLE links can drop and not come back on their own. The component cycles the
 link after 60 s without frames; if the pack still shows `nan`:
 
 - press **Restart ESP** (the examples include `button: platform: restart`)
-- **Safe mode** boots without the BLE stack if a link keeps wedging
+- the component escalates on its own: 60 s without frames cycles the link, and
+  three consecutive stalls hold it down for 30 s
+- with `auto_reboot: true` it reboots only when **every** hub has been silent
+  for `auto_reboot_timeout` (after 20 min uptime), at most 3 times without an
+  hour of live data — one offline pack cannot trigger it
 - check `BLE scan results` to confirm the pack is still advertising; if it is
   missing, it may be connected to the vendor phone app
