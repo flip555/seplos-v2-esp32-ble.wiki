@@ -67,3 +67,18 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 | `balancing` | at least one cell is balancing |
 | `alarm` | at least one event bit is set |
 | `cell_balancing` | that cell is balancing (requires `index`) |
+
+## Switches
+
+| `type` | On when |
+|---|---|
+| `auto_reboot` | guarded auto-reboot is enabled; the value is stored in NVS |
+
+## Numbers
+
+| `type` | Unit | Range |
+|---|---|---|
+| `auto_reboot_timeout` | min | 5–120 (silence window before the guarded reboot) |
+
+Both are stored in NVS and override the YAML values at boot, so they can be
+changed from Home Assistant without reflashing.
