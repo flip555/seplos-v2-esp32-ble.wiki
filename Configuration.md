@@ -17,6 +17,9 @@
 | `auto_reboot` | `false` | Reboot when every hub has been silent for the timeout (guarded) |
 | `auto_reboot_timeout` | `15min` | Silence window before the guarded reboot |
 
+The `auto_reboot` switch and `auto_reboot_timeout` number in Home Assistant are
+NVS-backed and override these YAML values at boot, like the MAC.
+
 Requests are serialised: the second request of a poll is sent 1.5 s after the
 first. This avoids a module lockup seen when requests were written
 back-to-back. A manual or automatic settings request also holds the link for
