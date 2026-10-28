@@ -41,3 +41,13 @@ and a `poll_offset` on the second hub.
 Compare the pack's firmware versions. Frames captured from one firmware
 version did not validate on another; both packs on the same version decode
 with the same parser.
+
+## A pack is offline but the ESP is fine
+
+BLE links can drop and not come back on their own. The component cycles the
+link after 60 s without frames; if the pack still shows `nan`:
+
+- press **Restart ESP** (the examples include `button: platform: restart`)
+- **Safe mode** boots without the BLE stack if a link keeps wedging
+- check `BLE scan results` to confirm the pack is still advertising; if it is
+  missing, it may be connected to the vendor phone app
