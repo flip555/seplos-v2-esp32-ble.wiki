@@ -66,7 +66,9 @@ text:
 ```
 
 Enter `AA:BB:CC:DD:EE:FF` and the component stores it (slot `mac_slot`), points
-the BLE client at it and reconnects. It survives reboots and OTA. Use a
+the BLE client at it and reconnects. Enter `clear` (or `none`) to erase the
+stored MAC. It survives reboots and OTA. Give every hub a unique `mac_slot` —
+a duplicate is logged as an error, and the hubs would share the stored value. Use a
 placeholder MAC in `ble_client` for the first flash; see
 [Quick start](QuickStart).
 
@@ -87,7 +89,9 @@ button:
 Types: `scan`, `run`, `settings`, `alarms`.
 
 The console text entity accepts `connect`, `disconnect`, `pair`, `dump` and
-`send <hex>`.
+`send <hex>`. With `allow_writes: false` (the default) `send` only permits the
+read CIDs `0x61`, `0x51`, `0x42`, `0x44` and `0x47`; anything else is refused.
+`allow_writes: true` removes the filter.
 
 ## Settings
 

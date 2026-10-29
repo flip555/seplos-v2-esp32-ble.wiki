@@ -81,4 +81,5 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 | `auto_reboot_timeout` | min | 5–120 (silence window before the guarded reboot) |
 
 Both are stored in NVS and override the YAML values at boot, so they can be
-changed from Home Assistant without reflashing.
+changed from Home Assistant without reflashing. `Pack MAC` also accepts
+`clear` to erase the stored MAC.
