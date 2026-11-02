@@ -18,6 +18,7 @@
 | `0x61` | live status |
 | `0x51` | device info |
 | `0x47` | settings block |
+| `0x63` | CAN protocol switch (one byte, same `1..6` code as `0x51`) |
 | `0x44` | alarm request — no response observed over BLE (the 0x61 frame already carries the event bits) |
 | `0xA2` / `0xA3` | unsolicited state change |
 | `0x81` | error |
@@ -78,4 +79,29 @@ capacity, EEP/RTC faults and so on. `active_alarms` lists the set ones by name.
 Two header bytes, then big-endian 16-bit words. See the repository
 `docs/protocol.md` for the full word table.
 
-Writes are not implemented.
+## CAN protocol switch (0x63)
+
+The active inverter protocol is reported in the `0x51` payload, not in `0x47`:
+
+| Payload byte | Meaning |
+|---|---|
+| 32 | CAN protocol (`1..6`) |
+| 33 | RS485 protocol (`1..6`) |
+
+`0x63` writes the CAN protocol with one payload byte, using the same value that
+`0x51` reports:
+
+| Protocol | `0x51` value / `0x63` payload |
+|---|---|
+| Pylontech | 1 |
+| Growatt | 2 |
+| Victron | 3 |
+| SMA | 4 |
+| GINL | 5 |
+| Studer | 6 |
+
+The Android APK's `PROTOCOL_CAN` enum maps the same list to `2, 4, 6, 8, 10,
+12`; that is wrong for this firmware. Sending `6` selects Studer, not Victron.
+
+This is the only write implemented by the component. `0xA1` parameter writes
+remain unimplemented.

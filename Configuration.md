@@ -16,6 +16,7 @@
 | `mac_slot` | `1` | NVS slot for a runtime-selected MAC; unique per hub |
 | `auto_reboot` | `false` | Reboot when every hub has been silent for the timeout (guarded) |
 | `auto_reboot_timeout` | `15min` | Silence window before the guarded reboot |
+| `allow_writes` | `false` | Allow non-read `send` CIDs; does not gate the CAN protocol select |
 
 The `auto_reboot` switch and `auto_reboot_timeout` number in Home Assistant are
 NVS-backed and override these YAML values at boot, like the MAC.
@@ -51,6 +52,24 @@ text_sensor:
 Types: `profile`, `settings_raw`, `scan_results`, `output`, `status_tail`,
 `crc_capture`.
 
+## Selects
+
+```yaml
+select:
+  - platform: bms_bridge
+    bms_bridge_id: hub1
+    type: can_protocol
+    name: "CAN protocol"
+```
+
+`can_protocol` reads the current value from the `0x51` device-info payload and
+writes a change with `0x63`. Both commands use the same `1..6` code (Victron
+`3`, SMA `4`). The selected value is published only after a `0x51` re-read
+confirms it.
+
+Protocol switching is not gated by `allow_writes`; that option still controls
+raw `send` and other configuration writes.
+
 ## Selecting the MAC without reflashing
 
 `ble_client` needs a MAC at compile time, but the component can override it at
@@ -71,6 +90,9 @@ stored MAC. It survives reboots and OTA. Give every hub a unique `mac_slot` —
 a duplicate is logged as an error, and the hubs would share the stored value. Use a
 placeholder MAC in `ble_client` for the first flash; see
 [Quick start](QuickStart).
+
+When NVS is empty, the entity displays the `ble_client.mac_address` from YAML.
+Entering a MAC stores it in NVS, which takes priority over YAML.
 
 ## Buttons and console
 
@@ -97,7 +119,8 @@ read CIDs `0x61`, `0x51`, `0x42`, `0x44` and `0x47`; anything else is refused.
 
 The `0x47` settings block is decoded read-only. Read it with the `settings`
 button, automatically on connect (`read_settings_on_connect`), or periodically
-(`settings_interval`); there is no write path in the component.
+(`settings_interval`); the `0xA1` parameter write path is not implemented. The
+CAN protocol select (`0x63`) is the component's only write.
 
 The block is validated before it is published: a stale cell-voltage block has
 been observed parsed as settings (every threshold ~3.29 V, temperatures around

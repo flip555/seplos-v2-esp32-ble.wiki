@@ -83,3 +83,31 @@ All entities use `platform: bms_bridge`, `bms_bridge_id`, and an optional
 Both are stored in NVS and override the YAML values at boot, so they can be
 changed from Home Assistant without reflashing. `Pack MAC` also accepts
 `clear` to erase the stored MAC.
+
+`Pack MAC` shows the NVS value when one is stored; when NVS is empty it shows
+the YAML `ble_client.mac_address`. Entering a MAC stores it in NVS and takes
+priority over the YAML value.
+
+## Selects
+
+| `type` | Options | Source |
+|---|---|---|
+| `can_protocol` | Pylontech, Growatt, Victron, SMA, GINL, Studer | `0x51` byte 32, written with `0x63` |
+
+```yaml
+select:
+  - platform: bms_bridge
+    bms_bridge_id: hub1
+    type: can_protocol
+    name: "CAN protocol"
+```
+
+The select publishes the protocol reported in every `0x51` poll, so it follows
+external changes and power cycles. Changing it sends one `0x63` frame with the
+same `1..6` code (Victron `3`, SMA `4`), requests `0x51` again, and publishes
+only the value the device confirms. Protocol switching is deliberately not
+gated by `allow_writes`; that option still gates raw and other configuration
+writes.
+
+Do not use the Android APK's even-numbered enum (`2, 4, 6, 8, 10, 12`); this
+firmware uses `1..6`, and the even values select the wrong protocol.

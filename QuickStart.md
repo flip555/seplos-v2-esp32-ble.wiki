@@ -79,6 +79,9 @@ again or hardcode the real MAC in `ble_client`, which becomes the fallback. With
 an all-zero placeholder and no stored MAC the client stays disabled, so there
 are no futile connection attempts.
 
+When NVS is empty but `ble_client` has a real MAC, **Pack MAC** displays that
+YAML fallback instead of staying blank.
+
 ## 5. Multiple packs
 
 One `ble_client` + `bms_bridge` pair per pack, with a unique `mac_slot`:
